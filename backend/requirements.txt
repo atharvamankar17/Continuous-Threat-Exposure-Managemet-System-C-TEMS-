@@ -5,3 +5,4 @@ sentence-transformers>=2.2
 scipy>=1.11
 tree-sitter>=0.20
 pandas>=2.0
+networkx>=3.0

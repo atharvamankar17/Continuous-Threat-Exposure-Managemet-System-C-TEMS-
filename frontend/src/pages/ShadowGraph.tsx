@@ -115,6 +115,9 @@ export default function ShadowGraph() {
             onNodeClick={handleNodeClick}
             linkColor={(link: any) => highlightNodes.has(link.source.id) && highlightNodes.has(link.target.id) ? '#1A73E8' : '#E5E7EB'}
             linkWidth={(link: any) => highlightNodes.has(link.source.id) && highlightNodes.has(link.target.id) ? 2 : 1}
+            linkLabel={(link: any) => link.val?.scope ?? ''}
+            linkDirectionalArrowLength={4}
+            linkDirectionalArrowRelPos={1}
           />
         )}
 

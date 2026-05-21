@@ -12,8 +12,8 @@ import api from '@/lib/api';
 import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 
 interface Script { id: string; name: string; }
-interface BlastRow { target: string; type: string; risk: 'danger' | 'warning' | 'safe'; exposure: string; depth: number; }
-interface SimResult { blast_radius_pct: number; rows: BlastRow[]; }
+interface BlastRow { target: string; type: string; risk: 'danger' | 'warning' | 'safe'; weighted_score: number; depth: number; sensitivity: string; }
+interface SimResult { blast_radius_pct: number; weighted_score: number; rows: BlastRow[]; }
 
 export default function ExposureSimulator() {
   const { data: scripts, loading: loadingScripts, error, refetch } = useApi<Script[]>('/api/scripts');
@@ -104,6 +104,9 @@ export default function ExposureSimulator() {
               </div>
             </div>
             <p className="text-xs text-muted-foreground mt-2">Corporate data exposure</p>
+            {result.weighted_score > 0 && (
+              <p className="text-[11px] text-muted-foreground mt-1">Weighted score: <strong>{result.weighted_score}</strong></p>
+            )}
           </div>
 
           {/* BFS Tree */}
@@ -120,7 +123,8 @@ export default function ExposureSimulator() {
                     <tr className="border-b border-border">
                       <th className="data-table-header text-left px-4 py-3">Depth</th>
                       <th className="data-table-header text-left px-4 py-3">Target</th>
-                      <th className="data-table-header text-left px-4 py-3">Type</th>
+                      <th className="data-table-header text-left px-4 py-3">Sensitivity</th>
+                      <th className="data-table-header text-left px-4 py-3">Score</th>
                       <th className="data-table-header text-left px-4 py-3">Risk</th>
                     </tr>
                   </thead>
@@ -136,7 +140,8 @@ export default function ExposureSimulator() {
                           </span>
                         </td>
                         <td className="px-4 py-3 font-medium text-foreground">{r.target}</td>
-                        <td className="px-4 py-3 text-muted-foreground">{r.type}</td>
+                        <td className="px-4 py-3 text-muted-foreground">{r.sensitivity}</td>
+                        <td className="px-4 py-3 tabular-nums text-muted-foreground">{r.weighted_score}</td>
                         <td className="px-4 py-3"><StatusBadge level={r.risk} label={r.risk} /></td>
                       </tr>
                     ))}

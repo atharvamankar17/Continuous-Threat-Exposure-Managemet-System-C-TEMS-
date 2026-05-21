@@ -11,6 +11,7 @@ from core.config import config
 from services.reconciliation.scanner import scan_zip, scan_github_url, validate_clerk_jwt
 from services.reconciliation.file_tree import extract_requested_scopes, analyze_file, load_scope_severity, get_scope_severity
 from services.reconciliation.inspector import inspect_file
+from services.blast_radius.graph import get_topology, simulate_blast_radius, _SCRIPTS
 
 # ==========================================
 # APP INITIALIZATION
@@ -298,27 +299,18 @@ def get_file_inspection(file_id):
 
 @app.route('/api/graph/topology', methods=['GET'])
 def get_graph_topology():
-    nodes = [{"id": u, "type": "user", "label": u} for u in ["Atharva (Admin)", "IEEE_Lead", "Researcher"]]
-    nodes += [{"id": f"S{i}", "type": "script", "label": s} for i, s in enumerate(CORE_SCRIPTS)]
-    nodes += [{"id": f"A{i}", "type": "file", "label": a} for i, a in enumerate(ASSETS)]
-    edges = [{"source": "Atharva (Admin)", "target": "S0"}, {"source": "S0", "target": "A0"}]
-    for _ in range(40):
-        edges.append({"source": f"S{random.randint(0,5)}", "target": f"A{random.randint(0,3)}"})
-    return jsonify({"nodes": nodes, "edges": edges})
+    return jsonify(get_topology())
 
 @app.route('/api/scripts', methods=['GET'])
 def get_scripts_dropdown():
-    return jsonify([{"id": f"s{i}", "name": s} for i, s in enumerate(CORE_SCRIPTS)])
+    return jsonify([{"id": s["id"], "name": s["label"]} for s in _SCRIPTS])
 
 @app.route('/api/graph/simulate', methods=['POST'])
 def simulate_breach():
-    return jsonify({
-        "blast_radius_pct": random.randint(75, 98),
-        "rows": [
-            {"depth": 1, "target": "Student_Performance_DB.csv", "type": "File", "risk": "danger"},
-            {"depth": 2, "target": "Resonance_Sponsor_Leads.xlsx", "type": "File", "risk": "danger"}
-        ] + [{"depth": random.randint(3, 5), "target": f"Asset_{i}", "type": "File", "risk": "warning"} for i in range(10)]
-    })
+    body = request.get_json(silent=True) or {}
+    script_id = body.get('script_id', '')
+    result = simulate_blast_radius(script_id)
+    return jsonify(result)
 
 # ==========================================
 # MODULE 4: TEMPORAL RISK (Samrudhi)
