@@ -11,12 +11,15 @@ export default defineConfig(({ mode }) => ({
     hmr: {
       overlay: false,
     },
+<<<<<<< HEAD
+=======
     proxy: {
       '/api': {
         target: 'http://localhost:5000',
         changeOrigin: true,
       }
     }
+>>>>>>> 6fa0bb152b412c5cbe31a01a2f931c9ca95a72f2
   },
   plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),
   resolve: {

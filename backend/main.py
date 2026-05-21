@@ -1,4 +1,14 @@
 import os
+<<<<<<< HEAD
+import pandas as pd
+from flask import Flask, request, jsonify
+from flask_cors import CORS
+
+# Import configurations and database setup
+
+from core.config import config
+from core.database import db_session, init_db
+=======
 import uuid
 import math
 import random
@@ -11,12 +21,36 @@ from core.config import config
 from services.reconciliation.scanner import scan_zip, scan_github_url, validate_clerk_jwt
 from services.reconciliation.file_tree import extract_requested_scopes, analyze_file, load_scope_severity, get_scope_severity
 from services.reconciliation.inspector import inspect_file
+>>>>>>> 6fa0bb152b412c5cbe31a01a2f931c9ca95a72f2
 
 # ==========================================
 # APP INITIALIZATION
 # ==========================================
 
 app = Flask(__name__)
+<<<<<<< HEAD
+
+# Allow the React frontend to communicate with Flask
+
+CORS(app, resources={r"/api/*": {"origins": "*"}})
+
+OAUTH_SCOPES_MAP = {}
+
+def load_oauth_scopes():
+    """Loads the CSV into a high-speed Hash Map on startup."""
+    global OAUTH_SCOPES_MAP
+    csv_path = os.path.join(os.path.dirname(__file__), 'data', 'google_oauth_scopes.csv')
+    try:
+        df = pd.read_csv(csv_path)
+        OAUTH_SCOPES_MAP = df.set_index('scope').to_dict(orient='index')
+        print(f"[INFO] Successfully loaded {len(OAUTH_SCOPES_MAP)} OAuth scopes.")
+    except Exception as e:
+        print(f"[ERROR] Failed to load OAuth scopes CSV: {e}")
+
+with app.app_context():
+    init_db()
+    load_oauth_scopes()
+=======
 CORS(app, resources={r"/api/*": {"origins": "*"}})
 
 SCAN_STORAGE = {}
@@ -35,6 +69,7 @@ ASSETS = ["Student_DB.csv", "Sponsor_Leads.xlsx", "Mailing_List.gdoc", "Budget.x
 
 def get_time(days_ago=0, mins_ago=0):
     return (datetime.now() - timedelta(days=days_ago, minutes=mins_ago)).strftime("%Y-%m-%d %H:%M:%S")
+>>>>>>> 6fa0bb152b412c5cbe31a01a2f931c9ca95a72f2
 
 # ==========================================
 # MODULE 1: OVERVIEW (Samrudhi)
@@ -42,6 +77,33 @@ def get_time(days_ago=0, mins_ago=0):
 
 @app.route('/api/dashboard', methods=['GET'])
 def get_dashboard_metrics():
+<<<<<<< HEAD
+
+    # EXPECTED JSON PAYLOAD FROM SAMRUDHI:
+    # {
+    #   "res_score": 84,
+    #   "res_sparkline_30d": [70, 75, 80, 84],  <-- For the Sparkline
+    #   "risk_distribution": {"red": 12, "yellow": 34, "green": 105}, <-- For Stacked Bar
+    #   "quadrant_data": [{"file": "1_Invoice.gs", "sprawl": 0.8, "intent_mismatch": 0.9}]
+    # }
+    # from services.overview.dashboard import calculate_res_and_matrix
+    # return jsonify(calculate_res_and_matrix(db_session, OAUTH_SCOPES_MAP)), 200
+
+    return jsonify({"status": "Dashboard endpoint active"}), 200
+
+@app.route('/api/anomalies', methods=['GET'])
+def get_recent_anomalies():
+
+    # EXPECTED JSON PAYLOAD FROM SAMRUDHI:
+    # {
+    #   "live_feed": [{"timestamp": "...", "script": "Rogue.gs", "score": -0.9}],
+    #   "heatmap_30d": [{"date": "2026-03-01", "anomaly_count": 4}] <-- For GitHub-style Calendar
+    # }
+    # from services.overview.anomaly import fetch_anomalies
+    # return jsonify(fetch_anomalies(db_session)), 200
+
+    return jsonify({"status": "Anomalies endpoint active"}), 200
+=======
     all_files = [f for files in SCAN_STORAGE.values() for f in files]
 
     total_scripts = len(all_files)
@@ -112,6 +174,7 @@ def get_recent_anomalies():
         'heatmap': [{'date': (datetime.now() - timedelta(days=i)).strftime('%Y-%m-%d'), 'count': random.randint(0, 15)} for i in range(30)],
         'feed': feed
     })
+>>>>>>> 6fa0bb152b412c5cbe31a01a2f931c9ca95a72f2
 
 # ==========================================
 # MODULE 2: CODE RECONCILIATION (Paresh)
@@ -119,6 +182,39 @@ def get_recent_anomalies():
 
 @app.route('/api/scan/upload', methods=['POST'])
 def upload_repository():
+<<<<<<< HEAD
+
+    # from services.reconciliation.scanner import process_upload
+    # return jsonify(process_upload(request.files, request.json)), 201
+
+    return jsonify({"status": "Upload endpoint active"}), 201
+
+@app.route('/api/scan/<scan_id>/tree', methods=['GET'])
+def get_file_tree(scan_id):
+
+    # EXPECTED JSON PAYLOAD FROM PARESH:
+    # {
+    #   "directory_tree": {... nested dict for MUI FileTree ...},
+    #   "treemap_weights": [{"name": "Invoice.gs", "size": 100}] <-- For Sunburst/Treemap Size
+    # }
+    # from services.reconciliation.file_tree import build_tree
+    # return jsonify(build_tree(scan_id, OAUTH_SCOPES_MAP)), 200
+
+    return jsonify({"status": f"File tree endpoint active for scan {scan_id}"}), 200
+
+@app.route('/api/scan/file/<file_id>', methods=['GET'])
+def get_file_inspection(file_id):
+
+    # EXPECTED JSON PAYLOAD FROM PARESH:
+    # {
+    #   "ast_code": "...", "manifest_json": "...", "extracted_intent": "Calculates math...",
+    #   "diff_overlay": ["https://mail.google.com/"] <-- Triggers Red highlight in JSON view
+    # }
+    # from services.reconciliation.inspector import inspect_file
+    # return jsonify(inspect_file(file_id)), 200
+
+    return jsonify({"status": f"File inspector active for file {file_id}"}), 200
+=======
     try:
         auth_header = request.headers.get("Authorization", "")
         if auth_header.startswith("Bearer "):
@@ -291,6 +387,7 @@ def get_file_inspection(file_id):
 
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+>>>>>>> 6fa0bb152b412c5cbe31a01a2f931c9ca95a72f2
 
 # ==========================================
 # MODULE 3: BLAST RADIUS (Shravani)
@@ -298,6 +395,29 @@ def get_file_inspection(file_id):
 
 @app.route('/api/graph/topology', methods=['GET'])
 def get_graph_topology():
+<<<<<<< HEAD
+
+    # EXPECTED JSON PAYLOAD FROM SHRAVANI (Standard NetworkX D3 format):
+    # { "nodes": [{"id": "user1", "group": 1}], "links": [{"source": "user1", "target": "script1"}] }
+    # from services.blast_radius.graph import build_network_graph
+    # return jsonify(build_network_graph(db_session)), 200
+
+    return jsonify({"status": "Graph topology endpoint active"}), 200
+
+@app.route('/api/graph/simulate', methods=['POST'])
+def simulate_breach():
+
+    # data = request.json
+    # EXPECTED JSON PAYLOAD FROM SHRAVANI:
+    # {
+    #   "blast_radius_percent": 45.2, <-- For the Gauge Chart
+    #   "downstream_impact": ["Finance_Sheet", "HR_Folder"] <-- For the Tree List
+    # }
+    # from services.blast_radius.simulator import run_bfs_simulation
+    # return jsonify(run_bfs_simulation(data.get('node_id'), db_session)), 200
+
+    return jsonify({"status": "Breach simulator endpoint active"}), 200
+=======
     nodes = [{"id": u, "type": "user", "label": u} for u in ["Atharva (Admin)", "IEEE_Lead", "Researcher"]]
     nodes += [{"id": f"S{i}", "type": "script", "label": s} for i, s in enumerate(CORE_SCRIPTS)]
     nodes += [{"id": f"A{i}", "type": "file", "label": a} for i, a in enumerate(ASSETS)]
@@ -319,6 +439,7 @@ def simulate_breach():
             {"depth": 2, "target": "Resonance_Sponsor_Leads.xlsx", "type": "File", "risk": "danger"}
         ] + [{"depth": random.randint(3, 5), "target": f"Asset_{i}", "type": "File", "risk": "warning"} for i in range(10)]
     })
+>>>>>>> 6fa0bb152b412c5cbe31a01a2f931c9ca95a72f2
 
 # ==========================================
 # MODULE 4: TEMPORAL RISK (Samrudhi)
@@ -326,6 +447,28 @@ def simulate_breach():
 
 @app.route('/api/policies/jit', methods=['GET', 'POST'])
 def handle_jit_policies():
+<<<<<<< HEAD
+
+    # EXPECTED JSON PAYLOAD FROM SAMRUDHI:
+    # {
+    #   "rules": [{"scope": "drive", "ttl": 30}],
+    #   "gantt_timeline": [{"token": "abc", "expires_on": "2026-04-01"}] <-- For Timeline Chart
+    # }
+    # from services.temporal_risk.scheduler import manage_policies
+    # return jsonify(manage_policies(request, db_session)), 200x
+
+    return jsonify({"status": "JIT policies endpoint active"}), 200
+
+@app.route('/api/analytics/decay', methods=['GET'])
+def get_decay_analytics():
+
+    # EXPECTED JSON PAYLOAD FROM SAMRUDHI:
+    # { "decay_curves": [{"day": 1, "probability": 0.99}, {"day": 30, "probability": 0.01}] }
+    # from services.temporal_risk.decay import calculate_decay_curves
+    # return jsonify(calculate_decay_curves(db_session)), 200
+
+    return jsonify({"status": "Decay analytics endpoint active"}), 200
+=======
     return jsonify({
         "policies": [{"id": "1", "scope_level": "Restricted", "max_idle_days": 3, "action": "revoke"}],
         "gantt": [{"token": s, "start_day": 0, "end_day": random.randint(5, 25), "scope_level": "Restricted"} for s in CORE_SCRIPTS]
@@ -337,11 +480,21 @@ def get_decay_analytics():
         "points": [{"day": d, "Gmail (IEEE)": math.exp(-0.2 * d), "Drive (Kaggle)": math.exp(-0.1 * d)} for d in range(31)],
         "scopes": ["Gmail (IEEE)", "Drive (Kaggle)"]
     })
+>>>>>>> 6fa0bb152b412c5cbe31a01a2f931c9ca95a72f2
 
 # ==========================================
 # MODULE 5: REMEDIATION CENTER (Prasanna)
 # ==========================================
 
+<<<<<<< HEAD
+@app.route('/api/pr/generate', methods=['POST'])
+def generate_pull_request():
+
+    # data = request.json
+    # from services.remediation.pr_creator import create_remediation_pr
+    # return jsonify(create_remediation_pr(data, config.GEMINI_API_KEY)), 201
+
+=======
 @app.route('/api/pr/list', methods=['GET'])
 def get_prs():
     return jsonify([{
@@ -352,10 +505,25 @@ def get_prs():
 
 @app.route('/api/pr/generate', methods=['POST'])
 def generate_pull_request():
+>>>>>>> 6fa0bb152b412c5cbe31a01a2f931c9ca95a72f2
     return jsonify({"status": "PR generation endpoint active"}), 201
 
 @app.route('/api/webhooks/github', methods=['POST'])
 def github_webhook_receiver():
+<<<<<<< HEAD
+
+    # EXPECTED JSON PAYLOAD FROM PRASANNA (For the GET request equivalent of this data):
+    # {
+    #   "acceptance_rate": {"merged": 80, "rejected": 20}, <-- For the Donut Chart
+    #   "ttr_history": [{"week": 1, "avg_hours": 12}, {"week": 2, "avg_hours": 4}] <-- For Bar Chart
+    # }
+    # verify_signature(request, config.GITHUB_WEBHOOK_SECRET)
+    # from services.remediation.webhooks import process_pr_event
+    # process_pr_event(request.json, db_session)
+
+    return jsonify({"status": "Webhook received"}), 200
+
+=======
     return jsonify({"status": "Webhook received"}), 200
 
 @app.route('/api/webhooks/github/stats', methods=['GET'])
@@ -365,12 +533,35 @@ def get_friction():
         "ttr_weekly": [{"week": f"W{i}", "fast": random.randint(10, 30), "medium": 5, "slow": 1} for i in range(1, 9)]
     })
 
+>>>>>>> 6fa0bb152b412c5cbe31a01a2f931c9ca95a72f2
 # ==========================================
 # MODULE 6: AUDIT & COMPLIANCE (Atharva)
 # ==========================================
 
 @app.route('/api/audit/ledger', methods=['GET', 'POST'])
 def manage_audit_ledger():
+<<<<<<< HEAD
+
+    # EXPECTED JSON PAYLOAD FROM ATHARVA:
+    # {
+    #   "logs": [{"time": "...", "action": "...", "hash": "..."}],
+    #   "volume_histogram": [{"date": "2026-03-01", "events": 45}] <-- For the Scrubber Bar Chart
+    # }
+    # from services.audit.ledger import append_or_read_logs
+    # return jsonify(append_or_read_logs(request, db_session)), 200
+
+    return jsonify({"status": "Audit ledger endpoint active"}), 200
+
+@app.route('/api/audit/forensics', methods=['GET'])
+def get_historical_forensics():
+
+    # target_date = request.args.get('date')
+    # EXPECTED JSON PAYLOAD: Exact replica of the Posture Dashboard data + Network Topology data
+    # from services.audit.forensics import rebuild_state_for_date
+    # return jsonify(rebuild_state_for_date(target_date, db_session)), 200
+
+    return jsonify({"status": "Forensics endpoint active"}), 200
+=======
     return jsonify({
         "volume": [{"date": (datetime.now() - timedelta(days=i)).strftime("%Y-%m-%d"), "count": random.randint(20, 80)} for i in range(30)],
         "entries": [{"id": f"tx-{i}", "timestamp": get_time(mins_ago=i*120), "actor": "Atharva", "action": "REVOKE", "target": random.choice(CORE_SCRIPTS), "hash": "abc"+str(i)} for i in range(50)]
@@ -383,10 +574,15 @@ def get_historical_forensics():
         "quadrant_data": [{"name": f"Old_{i}.gs", "scope_sprawl": 0.9, "intent_mismatch": 0.85, "status": "danger"} for i in range(20)],
         "tree_summary": [{"name": s, "severity": "danger"} for s in CORE_SCRIPTS]
     })
+>>>>>>> 6fa0bb152b412c5cbe31a01a2f931c9ca95a72f2
 
 # ==========================================
 # SERVER EXECUTION
 # ==========================================
 
 if __name__ == '__main__':
+<<<<<<< HEAD
+    app.run(host='0.0.0.0', port=5000, debug=(config.FLASK_ENV == 'development'))
+=======
     app.run(host='0.0.0.0', port=5000, debug=True)
+>>>>>>> 6fa0bb152b412c5cbe31a01a2f931c9ca95a72f2
