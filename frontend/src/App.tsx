@@ -31,9 +31,9 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/anomalies" element={<Anomalies />} />
-            <Route path="/scanner" element={<RepositoryScanner />} />
+            <Route path="/scanner" element={<WorkspaceTree />} />
             <Route path="/workspace" element={<WorkspaceTree />} />
-            <Route path="/inspector" element={<SplitPaneInspector />} />
+            <Route path="/inspector" element={<WorkspaceTree />} />
             <Route path="/graph" element={<ShadowGraph />} />
             <Route path="/simulator" element={<ExposureSimulator />} />
             <Route path="/policies" element={<JitPolicies />} />

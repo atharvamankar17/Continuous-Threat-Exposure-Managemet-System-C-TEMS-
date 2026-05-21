@@ -1,9 +1,8 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: 'http://localhost:5000',
-  timeout: 15000,
-  headers: { 'Content-Type': 'application/json' },
+  baseURL: '',
+  timeout: 120000,
 });
 
 api.interceptors.response.use(

@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Upload, Link, Loader2, FileArchive, Code2, Brain, Calculator, Check } from 'lucide-react';
+import { Upload, Link, Loader2, FileArchive, Code2, Brain, Calculator } from 'lucide-react';
 import api from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
-import { cn } from '@/lib/utils';
 
 const STEPS = [
   { label: 'Extracting Files', icon: FileArchive },
@@ -15,41 +14,20 @@ const STEPS = [
 
 function ProcessingStepper({ currentStep }: { currentStep: number }) {
   return (
-    <div className="enterprise-card p-6">
-      <div className="flex items-center justify-between">
-        {STEPS.map((step, i) => {
-          const isComplete = i < currentStep;
-          const isActive = i === currentStep;
-          const Icon = step.icon;
-          return (
-            <div key={step.label} className="flex items-center flex-1 last:flex-initial">
-              <div className="flex flex-col items-center">
-                <div className={cn(
-                  'w-10 h-10 rounded-full border-2 flex items-center justify-center transition-colors',
-                  isComplete ? 'bg-primary border-primary' : isActive ? 'border-primary bg-primary/10' : 'border-border bg-secondary'
-                )}>
-                  {isComplete ? (
-                    <Check className="h-4 w-4 text-primary-foreground" />
-                  ) : (
-                    <Icon className={cn('h-4 w-4', isActive ? 'text-primary' : 'text-muted-foreground')} />
-                  )}
-                </div>
-                <span className={cn('text-xs mt-2 text-center', isActive ? 'text-foreground font-medium' : 'text-muted-foreground')}>
-                  {step.label}
-                </span>
-              </div>
-              {i < STEPS.length - 1 && (
-                <div className={cn('flex-1 h-px mx-3 mt-[-20px]', isComplete ? 'bg-primary' : 'bg-border')} />
-              )}
-            </div>
-          );
-        })}
+    <div className="p-4 border rounded">
+      <div className="flex justify-between">
+        {STEPS.map((step, index) => (
+          <div key={index} className="text-xs text-center flex-1">
+            <div className={`h-6 w-6 mx-auto rounded-full ${index <= currentStep ? 'bg-blue-500' : 'bg-gray-300'}`} />
+            <p className="mt-1">{step.label}</p>
+          </div>
+        ))}
       </div>
     </div>
   );
 }
 
-export default function RepositoryScanner() {
+export default function RepositoryScanner({ onScanComplete }: { onScanComplete?: (scanId: string) => void }) {
   const [url, setUrl] = useState('');
   const [uploading, setUploading] = useState(false);
   const [scanning, setScanning] = useState(false);
@@ -59,15 +37,13 @@ export default function RepositoryScanner() {
   const simulateProcessing = async () => {
     for (let i = 0; i < STEPS.length; i++) {
       setProcessingStep(i);
-      await new Promise((r) => setTimeout(r, 1500));
+      await new Promise((r) => setTimeout(r, 1000));
     }
     setProcessingStep(null);
   };
 
-  const handleFileDrop = async (e: React.DragEvent) => {
-    e.preventDefault();
-    const file = e.dataTransfer.files[0];
-    if (!file || !file.name.endsWith('.zip')) {
+  const handleUpload = async (file: File) => {
+    if (!file.name.endsWith('.zip')) {
       toast({ title: 'Invalid file', description: 'Please upload a .zip file.', variant: 'destructive' });
       return;
     }
@@ -75,25 +51,44 @@ export default function RepositoryScanner() {
     try {
       const formData = new FormData();
       formData.append('file', file);
-      await api.post('/api/scan/upload', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
-      toast({ title: 'Upload complete', description: 'Repository scan initiated.' });
+      const res = await api.post('/api/scan/upload', formData);
+      const scanId = res.data.scan_id;
+      localStorage.setItem('last_scan_id', scanId);
+      toast({ title: 'Upload complete', description: `Scan ID: ${scanId}` });
+      if (onScanComplete) onScanComplete(scanId);
       await simulateProcessing();
-    } catch {
-      toast({ title: 'Upload failed', description: 'Could not connect to the backend.', variant: 'destructive' });
+    } catch (err: any) {
+      const msg = err?.response?.data?.error || err?.message || 'Backend connection failed.';
+      toast({ title: 'Upload failed', description: msg, variant: 'destructive' });
     } finally {
       setUploading(false);
     }
+  };
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) handleUpload(file);
+  };
+
+  const handleFileDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    const file = e.dataTransfer.files[0];
+    if (file) handleUpload(file);
   };
 
   const handleUrlScan = async () => {
     if (!url.trim()) return;
     setScanning(true);
     try {
-      await api.post('/api/scan/upload', { github_url: url });
-      toast({ title: 'Scan initiated', description: 'Repository is being analyzed.' });
+      const res = await api.post('/api/scan/upload', { github_url: url });
+      const scanId = res.data.scan_id;
+      localStorage.setItem('last_scan_id', scanId);
+      toast({ title: 'Scan initiated', description: 'GitHub repository is being analyzed.' });
+      if (onScanComplete) onScanComplete(scanId);
       await simulateProcessing();
-    } catch {
-      toast({ title: 'Scan failed', description: 'Could not connect to the backend.', variant: 'destructive' });
+    } catch (err: any) {
+      const msg = err?.response?.data?.error || err?.message || 'Backend not reachable.';
+      toast({ title: 'Scan failed', description: msg, variant: 'destructive' });
     } finally {
       setScanning(false);
     }
@@ -122,6 +117,10 @@ export default function RepositoryScanner() {
           {uploading ? 'Uploading…' : 'Drag & drop a .zip file here'}
         </p>
         <p className="text-xs text-muted-foreground">Apps Script project archive</p>
+        <input type="file" accept=".zip" className="hidden" id="zip-upload" onChange={handleFileSelect} />
+        <label htmlFor="zip-upload" className="mt-4 px-4 py-2 text-xs bg-primary text-white rounded cursor-pointer hover:bg-primary/90">
+          Browse File
+        </label>
       </div>
 
       <div className="enterprise-card p-5">
@@ -130,7 +129,12 @@ export default function RepositoryScanner() {
           <span className="text-sm font-medium text-foreground">Or scan from GitHub</span>
         </div>
         <div className="flex gap-3">
-          <Input placeholder="https://github.com/org/repo" value={url} onChange={(e) => setUrl(e.target.value)} className="flex-1 h-9 text-sm" />
+          <Input
+            placeholder="https://github.com/org/repo"
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            className="flex-1 h-9 text-sm"
+          />
           <Button onClick={handleUrlScan} disabled={scanning || !url.trim()} size="sm">
             {scanning && <Loader2 className="mr-2 h-3 w-3 animate-spin" />}
             Scan Repository

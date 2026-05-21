@@ -1,6 +1,6 @@
 import {
-  LayoutDashboard, AlertTriangle, ScanSearch, FolderTree, Code2, Network, FlaskConical,
-  Clock, TrendingDown, GitPullRequest, PieChart, BookOpen, CalendarSearch, Search, User
+  LayoutDashboard, AlertTriangle, ScanSearch, Network, FlaskConical,
+  Clock, TrendingDown, GitPullRequest, PieChart, BookOpen, CalendarSearch, User
 } from 'lucide-react';
 import { NavLink } from '@/components/NavLink';
 import { useLocation } from 'react-router-dom';
@@ -20,9 +20,7 @@ const navGroups = [
   {
     label: 'Code Reconciliation',
     items: [
-      { title: 'Repository Scanner', url: '/scanner', icon: ScanSearch },
-      { title: 'Workspace Tree', url: '/workspace', icon: FolderTree },
-      { title: 'Code Inspector', url: '/inspector', icon: Code2 },
+      { title: 'Code Reconciliation', url: '/scanner', icon: ScanSearch },
     ],
   },
   {
